@@ -15,7 +15,8 @@ La información se guarda en archivos JSON, así que **los datos no se pierden a
 - Node.js (ESM, `"type": "module"`)
 - Express
 - dotenv
-- FileSystem (`node:fs/promises`) para la persistencia en archivos JSON
+  -express-handlebars
+  -Socket.io
 
 ---
 
@@ -33,9 +34,21 @@ src/
   routes/
     services.router.js         # Endpoints de services (express.Router)
     bookings.router.js         # Endpoints de bookings (express.Router)
+    views.router.js            #Rutas /views/*
+
+  views/
+    layouts/main.handlebars
+    services.handlebars
+    availability.handlebars
+
+  public/                           # Archivos estáticos
+    css/styles.css
+    js/socket.js                    # Cliente de Socket.io
+
   controllers/
     services.controller.js     # Lee req, llama al service y responde con res
     bookings.controller.js
+    view.controllers.js        #Renderiza las vistas
   services/
     services.service.js        # Reglas de negocio de los servicios
     bookings.service.js        # Reglas de negocio de las reservas
@@ -162,6 +175,27 @@ Las colecciones (`services`, `bookings` y `messages`) se crean automáticamente 
 En `Booking`, cada elemento de `services` guarda `{ service, quantity }`, donde `service` es el `ObjectId` de un documento de `Service` (referencia, no una copia).
 
 El modelo `Message` está definido, pero todavía no tiene endpoints.
+
+## Vistas con Handlebars
+
+Además de la API REST, el servidor renderiza vistas con **Handlebars**:
+
+| Ruta                      | Qué muestra                                                                              |
+| ------------------------- | ---------------------------------------------------------------------------------------- |
+| `GET /views/services`     | Listado de servicios (nombre, descripción, duración, precio, categoría y disponibilidad) |
+| `GET /views/availability` | Servicios separados en disponibles y no disponibles                                      |
+
+Las vistas no contienen datos fijos: el controller (`views.controller.js`) los pide al mismo service que usa la API y recorren todas las capas (`routes → controllers → services → repositories → DAO → models`). Los controllers de vistas no tienen lógica de negocio.
+
+## Tiempo real con Socket.io
+
+El servidor usa **Socket.io** para actualizar el navegador sin recargar la página.
+
+| Evento            | Lo emite                                           | Qué hace el cliente                                                            |
+| ----------------- | -------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `service:created` | `POST /api/services`, después de crear el servicio | `public/js/socket.js` agrega el servicio nuevo a la lista de `/views/services` |
+
+**Cómo probarlo:** abrí `http://localhost:8080/views/services` (podés usar dos pestañas) y, sin recargar, creá un servicio con `POST /api/services`. Aparece al instante en todas las pestañas abiertas.
 
 ## Ejecución
 

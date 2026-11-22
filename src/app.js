@@ -1,10 +1,28 @@
 import express from "express";
 import servicesRouter from "./routes/services.router.js";
 import bookingsRouter from "./routes/bookings.router.js";
+import viewsRouter from "./routes/views.router.js";
+import { engine } from "express-handlebars";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+//guardamos ruta absoluta de vies
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const viewsPath = path.join(__dirname, "views");
+
+//guardamos ruta absoluta de public
+const publicPath = path.join(__dirname, "public");
 
 const app = express();
 app.use(express.json());
+app.use(express.static(publicPath));
 app.use("/api/services", servicesRouter);
 app.use("/api/bookings", bookingsRouter);
+app.use("/views", viewsRouter);
+//importamos el motor de handlebars
+app.engine("handlebars", engine());
+app.set("view engine", "handlebars");
+app.set("views", viewsPath);
 
 export default app;

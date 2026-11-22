@@ -1,0 +1,26 @@
+<h1>Servicios</h1>
+
+<ul id="services-list">
+  {{#each services}}
+    <li data-id="{{_id}}">
+      <article>
+        <h2>{{name}}</h2>
+        <p>{{description}}</p>
+        <p>Duracion: {{duration}}</p>
+        <p>Precio: ${{price}}</p>
+        <p>Categoria: {{category}}</p>
+
+        {{#if available}}
+          <p>Disponible</p>
+        {{else}}
+          <p>No disponible</p>
+        {{/if}}
+
+      </article>
+    </li>
+  {{/each}}
+</ul>
+
+{{#unless services.length}}
+  <p id="empty-message">No hay servicios cargados</p>
+{{/unless}}

@@ -32,6 +32,10 @@ export const getServiceById = async (req, res) => {
 export const createService = async (req, res) => {
   try {
     const newService = await servicesService.createService(req.body);
+    //obtenemos io y emitimos el evento con el servicio nuevo
+    const io = req.app.get("io");
+    io.emit("service:created", newService);
+
     return res.status(201).json({
       message: "servicio creado con exito",
       payload: newService,

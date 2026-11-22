@@ -1,0 +1,29 @@
+<h1>Estado de servicios</h1>
+
+<h2>DISPONIBLES</h2>
+<ul>
+  {{#each availableServices}}
+    <li>
+      <p>{{name}}</p>
+      <p>Categoria: {{category}}</p>
+    </li>
+  {{else}}
+    <li>
+      <p>No hay servicios disponibles</p>
+    </li>
+  {{/each}}
+</ul>
+
+<h2>NO DISPONIBLES</h2>
+<ul>
+  {{#each unavailableServices}}
+    <li>
+      <p>{{name}}</p>
+      <p>Categoria: {{category}}</p>
+    </li>
+  {{else}}
+    <li>
+      <p>No hay servicios disponibles</p>
+    </li>
+  {{/each}}
+</ul>

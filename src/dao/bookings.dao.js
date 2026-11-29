@@ -12,6 +12,12 @@ class BookingsDao {
     }
     return BookingModel.findById(id).lean();
   }
+  //agregamos populate
+  async getByIdPopulated(id) {
+    if (!mongoose.isValidObjectId(id)) return null;
+
+    return BookingModel.findById(id).populate("services.service").lean();
+  }
 
   async update(id, data) {
     if (!mongoose.isValidObjectId(id)) {

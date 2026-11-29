@@ -19,8 +19,8 @@ const messageSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    versionKey: false,
   },
-  { versionKey: false },
 );
 
 export const MessageModel = mongoose.model("Message", messageSchema);

@@ -31,7 +31,8 @@ class BookingsService {
   }
 
   async getBookingById(id) {
-    const booking = await bookingRepository.getById(id);
+    const booking = await bookingRepository.getByIdPopulated(id);
+
     if (!booking) {
       const error = new Error("reserva no encontrada");
       error.status = 404;

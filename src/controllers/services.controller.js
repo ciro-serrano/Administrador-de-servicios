@@ -6,7 +6,13 @@ export const getServices = async (req, res) => {
     const serviceFilter = await servicesService.getServices(req.query);
     return res.status(200).json({
       message: "Servicios obtenidos con exito",
-      payload: serviceFilter,
+      payload: serviceFilter.items,
+      total: serviceFilter.total,
+      page: serviceFilter.page,
+      limit: serviceFilter.limit,
+      totalPages: serviceFilter.totalPages,
+      hasPrevPage: serviceFilter.hasPrevPage,
+      hasNextPage: serviceFilter.hasNextPage,
     });
   } catch (error) {
     return res.status(error.status || 500).json({
@@ -32,6 +38,7 @@ export const getServiceById = async (req, res) => {
 export const createService = async (req, res) => {
   try {
     const newService = await servicesService.createService(req.body);
+
     //obtenemos io y emitimos el evento con el servicio nuevo
     const io = req.app.get("io");
     io.emit("service:created", newService);
@@ -53,6 +60,11 @@ export const updateService = async (req, res) => {
       req.params.sid,
       req.body,
     );
+
+    //obtenemos IO y emitimos el evento
+    const io = req.app.get("io");
+    io.emit("service:updated", updated);
+
     return res.status(200).json({
       message: "servicio actualizado con exito",
       payload: updated,
@@ -67,6 +79,10 @@ export const updateService = async (req, res) => {
 export const deleteService = async (req, res) => {
   try {
     const deleted = await servicesService.deleteService(req.params.sid);
+
+    const io = req.app.get("io");
+    io.emit("service:deleted", { _id: deleted._id });
+
     return res.status(200).json({
       message: "servicio eliminado con exito",
       payload: deleted,

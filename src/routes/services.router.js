@@ -1,5 +1,12 @@
 import { Router } from "express";
 
+import { validate } from "../middleware/validate.middleware.js";
+
+import {
+  createServiceSchema,
+  updateServiceSchema,
+} from "../schemas/services.schema.js";
+
 //import controller
 import {
   getServices,
@@ -17,10 +24,10 @@ router.get("/", getServices);
 router.get("/:sid", getServiceById);
 
 //postservice
-router.post("/", createService);
+router.post("/", validate(createServiceSchema), createService);
 
 //putService
-router.put("/:sid", updateService);
+router.put("/:sid", validate(updateServiceSchema), updateService);
 
 //deleteservice
 router.delete("/:sid", deleteService);

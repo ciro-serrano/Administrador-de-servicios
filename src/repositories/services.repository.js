@@ -4,8 +4,8 @@ class ServicesRepository {
   constructor() {
     this.dao = new ServicesDao();
   }
-  async getAll() {
-    return await this.dao.getAll();
+  async getAll(filters, options) {
+    return await this.dao.getAll(filters, options);
   }
   async getById(id) {
     return await this.dao.getById(id);

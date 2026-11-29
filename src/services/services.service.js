@@ -3,9 +3,23 @@
 import serviceRepository from "../repositories/services.repository.js";
 
 class ServicesService {
-  async getServices(filters = {}) {
-    //desestructuramos el objeto filters
-    const { category, available } = filters;
+  async getServices(query = {}) {
+    const {
+      category,
+      available,
+      page: pageQuery,
+      limit: limitQuery,
+      sortBy,
+      order: orderQuery,
+    } = query;
+
+    //category
+    if (category !== undefined && typeof category !== "string") {
+      const error = new Error("category debe ser un texto");
+      error.status = 400;
+      throw error;
+    }
+    //Validamos available y convertimos
     if (available !== undefined) {
       if (available !== "true" && available !== "false") {
         const error = new Error(
@@ -15,18 +29,70 @@ class ServicesService {
         throw error;
       }
     }
-    const services = await serviceRepository.getAll();
-    let result = services;
-    if (category) {
-      result = result.filter(
-        (s) => s.category.toLowerCase() === category.toLowerCase(),
-      );
+    const availableBoolean =
+      available !== undefined ? available === "true" : undefined;
+
+    //page
+    const page = pageQuery === undefined ? 1 : Number(pageQuery);
+    if (!Number.isInteger(page) || page <= 0) {
+      const error = new Error("page debe ser un entero mayor a 0");
+      error.status = 400;
+      throw error;
     }
-    if (available) {
-      result = result.filter((s) => s.available === (available === "true"));
+    //limit
+    const limit = limitQuery === undefined ? 10 : Number(limitQuery);
+    if (!Number.isInteger(limit) || limit <= 0) {
+      const error = new Error("limit debe ser un entero mayor a 0");
+      error.status = 400;
+      throw error;
+    }
+    if (limit > 100) {
+      const error = new Error("limit no puede superar los 100 registros");
+      error.status = 400;
+      throw error;
+    }
+    //sortBy
+    const camposDeOrdenPermitidos = ["name", "price", "duration", "category"];
+
+    if (sortBy !== undefined && !camposDeOrdenPermitidos.includes(sortBy)) {
+      const error = new Error(
+        "sortBy debe ser name, price, duration o category",
+      );
+      error.status = 400;
+      throw error;
     }
 
-    return result;
+    //order
+    const order = orderQuery === undefined ? "asc" : orderQuery;
+
+    if (order !== "asc" && order !== "desc") {
+      const error = new Error("order debe ser asc o desc");
+      error.status = 400;
+      throw error;
+    }
+
+    //repository
+    const services = await serviceRepository.getAll(
+      { category, available: availableBoolean },
+      { page, limit, sortBy, order },
+    );
+
+    //metadatos
+    const { items, total } = services;
+
+    const totalPages = Math.ceil(total / limit);
+    const hasPrevPage = page > 1;
+    const hasNextPage = page < totalPages;
+
+    return {
+      items,
+      total,
+      page,
+      limit,
+      totalPages,
+      hasPrevPage,
+      hasNextPage,
+    };
   }
 
   async getServiceById(id) {

@@ -1,3 +1,146 @@
+:root {
+  --bg: #f8f5f2;
+  --surface: #ffffff;
+  --ink: #2b2b28;
+  --muted: #7a746c;
+  --line: #e4ded6;
+  --brass: #a8844a;
+  --sage: #5e7a63;
+  --rust: #a5523b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
 body {
-  font-family: sans-serif;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Figtree", system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+h1,
+h2 {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 500;
+  margin: 0;
+}
+
+/* Menú */
+.site-nav {
+  display: flex;
+  gap: 2rem;
+  padding: 1.25rem 2rem;
+  border-bottom: 1px solid var(--line);
+}
+.site-nav a {
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: color 0.2s ease;
+}
+.site-nav a:hover {
+  color: var(--brass);
+}
+
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4rem;
+}
+
+/* Encabezado de página */
+.page-header {
+  margin-bottom: 2rem;
+}
+.page-header h1 {
+  font-size: 2.4rem;
+}
+.eyebrow {
+  margin: 0 0 0.4rem;
+  color: var(--brass);
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* Grilla de tarjetas */
+.services-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+
+.service-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 1.5rem;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.service-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(43, 43, 40, 0.08);
+}
+.service-card h2 {
+  font-size: 1.4rem;
+  margin: 0.6rem 0 0.4rem;
+}
+.service-card__category {
+  color: var(--muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.service-card__description {
+  color: var(--muted);
+  margin: 0 0 1rem;
+}
+
+.service-card__meta {
+  display: flex;
+  gap: 1.5rem;
+  margin: 0 0 1.2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.service-card__meta dt {
+  color: var(--muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.service-card__meta dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Etiquetas de disponibilidad */
+.badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.badge--available {
+  background: rgba(94, 122, 99, 0.12);
+  color: var(--sage);
+}
+.badge--unavailable {
+  background: rgba(165, 82, 59, 0.12);
+  color: var(--rust);
+}
+
+.empty {
+  color: var(--muted);
 }

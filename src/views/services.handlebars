@@ -1,26 +1,29 @@
-<h1>Servicios</h1>
+<header class="page-header">
+  <p class="eyebrow">Sistema de turnos</p>
+  <h1>Servicios</h1>
+</header>
 
-<ul id="services-list">
+<ul id="services-list" class="services-grid">
   {{#each services}}
-    <li data-id="{{_id}}">
+    <li class="service-card" data-id="{{_id}}">
       <article>
+        <span class="service-card__category">{{category}}</span>
         <h2>{{name}}</h2>
-        <p>{{description}}</p>
-        <p>Duracion: {{duration}}</p>
-        <p>Precio: ${{price}}</p>
-        <p>Categoria: {{category}}</p>
-
+        <p class="service-card__description">{{description}}</p>
+        <dl class="service-card__meta">
+          <div><dt>Duración</dt><dd>{{duration}} min</dd></div>
+          <div><dt>Precio</dt><dd>${{price}}</dd></div>
+        </dl>
         {{#if available}}
-          <p>Disponible</p>
+          <span class="badge badge--available">Disponible</span>
         {{else}}
-          <p>No disponible</p>
+          <span class="badge badge--unavailable">No disponible</span>
         {{/if}}
-
       </article>
     </li>
   {{/each}}
 </ul>
 
 {{#unless services.length}}
-  <p id="empty-message">No hay servicios cargados</p>
+  <p id="empty-message" class="empty">No hay servicios cargados</p>
 {{/unless}}

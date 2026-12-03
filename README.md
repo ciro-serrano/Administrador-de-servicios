@@ -58,6 +58,7 @@ src/
     messages.schema.js
   middleware/
     validate.middleware.js     # Aplica un esquema y responde 400 si no se cumple
+    error.middleware.js        # Middleware global de errores (responde con error.status o 500)
   views/
     layouts/main.handlebars    # Layout común
     services.handlebars        # Vista de servicios
@@ -135,7 +136,29 @@ Las colecciones (`services`, `bookings` y `messages`) se crean automáticamente 
 npm test
 ```
 
-Los tests usan el ejecutor de tests de Node y `supertest`, y se hacen sobre la app de Express sin levantar el servidor. Se conectan a la base indicada en `MONGO_URI_TEST` y la **eliminan al terminar**, por eso su nombre debe terminar en `_test` (si no, los tests se niegan a correr). Nunca se ejecutan contra la base real.
+Los tests usan el ejecutor de tests de Node (`node --test`) y `supertest`, y se hacen sobre la app de Express sin levantar el servidor. Están en `tests/api.test.js`.
+
+### Requisitos
+
+1. Instalar las dependencias **incluidas las de desarrollo** (`npm install`), porque `supertest` es una `devDependency`.
+2. Definir `MONGO_URI_TEST` en el `.env`, apuntando a una base **exclusiva para tests**, con el nombre de la base en la URI y terminado en `_test`:
+
+   ```
+   MONGO_URI_TEST=mongodb+srv://usuario:password@cluster0.xxxxx.mongodb.net/turnos_test?retryWrites=true&w=majority
+   ```
+
+### Seguridad
+
+Los tests **vacían la base al empezar y la eliminan al terminar**. Por eso, si el nombre de la base no termina en `_test`, se cancelan antes de tocar nada. Nunca se ejecutan contra la base real. Si `MONGO_URI_TEST` no está definida, los tests de integración se omiten con un aviso, sin fallar.
+
+### Qué cubren (21 tests)
+
+| Recurso                     | Casos                                                                                                                                                                |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `services`                  | Listar, crear, crear con datos inválidos (`400`), obtener por id, id inexistente (`404`), actualización parcial y eliminar                                           |
+| Filtros, orden y paginación | Filtro por `category` y por `available`, orden por `price`, paginación (`total`, `totalPages`, `hasPrevPage`, `hasNextPage`) y `sortBy` inválido (`400`)             |
+| `bookings`                  | Crear, datos inválidos (`400`), incremento de `quantity` al agregar el mismo servicio, `populate` de servicios, reserva inexistente (`404`) e id mal formado (`400`) |
+| `messages`                  | Crear, body vacío (`400`) y reserva inexistente (`404`)                                                                                                              |
 
 ---
 
@@ -160,7 +183,12 @@ Router → Controller → Service → Repository → DAO → Model → MongoDB A
 
 ### Cómo viaja un error
 
-Los services lanzan errores con la propiedad `status` (por ejemplo `400` o `404`). El controller los atrapa con `try/catch` y responde con `error.status || 500`. Así, el service decide **qué** pasó y el controller decide **cómo** responderlo.
+Los services lanzan errores con la propiedad `status` (por ejemplo `400` o `404`). Los controllers no tienen `try/catch`: en Express 5, si un handler `async` falla, el error llega solo a un **middleware de errores global** (`src/middleware/error.middleware.js`), registrado al final de `app.js`. Ese middleware responde con `error.status || 500`:
+
+- Si el status no es `500`, devuelve `{ "error": "<mensaje>" }`.
+- Si es `500`, registra el error en la consola del servidor y responde con un mensaje genérico (`"Error interno del servidor"`), para no filtrar detalles internos al cliente.
+
+Así, el service decide **qué** pasó y el middleware decide **cómo** responderlo, en un único lugar.
 
 ### Por qué esta estructura
 
@@ -190,7 +218,7 @@ Los services lanzan errores con la propiedad `status` (por ejemplo `400` o `404`
 | vistas   | `GET`    | `/views/services`                  | Vista con el listado de servicios                |
 | vistas   | `GET`    | `/views/availability`              | Vista con servicios disponibles y no disponibles |
 
-Las respuestas de la API son JSON. Las exitosas tienen la forma `{ "message": "...", "payload": ... }` y los errores `{ "message": "..." }`.
+Las respuestas de la API son JSON. Las exitosas tienen la forma `{ "message": "...", "payload": ... }` y los errores `{ "error": "..." }`.
 
 ### Identificadores
 
@@ -266,7 +294,7 @@ El filtrado, el orden y la paginación se resuelven en la base de datos. El list
 Si un parámetro es inválido (`page=0`, `limit=abc`, `sortBy=xyz`, `order=up`, `available=hola`) responde `400` con un mensaje que indica cuál es el problema, por ejemplo:
 
 ```json
-{ "message": "ERROR: available solamente debe ser true o false" }
+{ "error": "ERROR: available solamente debe ser true o false" }
 ```
 
 ### `GET /api/services/:sid`
@@ -399,8 +427,8 @@ Si los datos son inválidos, la respuesta es `400`:
 
 ```json
 {
-  "message": "Error de validación",
-  "errors": ["price: El precio no puede ser negativo"]
+  "error": "Error de validación",
+  "details": ["price: El precio no puede ser negativo"]
 }
 ```
 
@@ -420,6 +448,8 @@ El servidor también renderiza vistas con **Handlebars**:
 | `GET /views/availability` | Servicios separados en disponibles y no disponibles                                     |
 
 Las vistas no tienen datos fijos: el controller (`views.controller.js`) los pide al mismo service que usa la API, recorriendo todas las capas, y no contiene lógica de negocio.
+
+Cada servicio se muestra como una **tarjeta** con su categoría, nombre, descripción, duración, precio y una etiqueta de disponibilidad (verde si está disponible, rojiza si no). El estilo está en `src/public/css/styles.css`, hecho solo con CSS: fondo claro, títulos con tipografía serif (Fraunces), texto en Figtree y un efecto suave al pasar el mouse. Las tarjetas que llegan por Socket.io se construyen con la misma estructura y clases que las que renderiza Handlebars, así que se ven idénticas.
 
 ---
 
@@ -464,6 +494,7 @@ Los endpoints, los códigos de estado y los mensajes son los mismos que cuando l
 ## Limitaciones conocidas
 
 - Si se elimina un servicio que estaba en una reserva, esa entrada se muestra con `"service": null` al consultar la reserva.
+- Si ocurre un error en una vista (`/views/...`), el middleware de errores responde en JSON, no con una página de error.
 - La vista `/views/availability` se renderiza con los datos del momento de la carga y todavía no reacciona a los eventos de Socket.io (hay que recargar la página).
 
 ---

@@ -12,8 +12,8 @@ export const validate = (schema, source = "body") => {
       });
 
       return res.status(400).json({
-        message: "Error de validación",
-        errors,
+        error: "Error de validación",
+        details: errors,
       });
     }
 

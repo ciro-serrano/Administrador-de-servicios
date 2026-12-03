@@ -3,6 +3,7 @@ import servicesRouter from "./routes/services.router.js";
 import bookingsRouter from "./routes/bookings.router.js";
 import viewsRouter from "./routes/views.router.js";
 import messagesRouter from "./routes/messages.router.js";
+import errorMiddleware from "./middleware/error.middleware.js";
 import { engine } from "express-handlebars";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,6 +23,7 @@ app.use("/api/services", servicesRouter);
 app.use("/api/bookings", bookingsRouter);
 app.use("/views", viewsRouter);
 app.use("/api/messages", messagesRouter);
+app.use(errorMiddleware);
 //importamos el motor de handlebars
 app.engine("handlebars", engine());
 app.set("view engine", "handlebars");
